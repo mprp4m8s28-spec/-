@@ -326,7 +326,7 @@
           </div>
 
           <div class="w-full overflow-x-auto no-scrollbar">
-            <svg id="daily-bars-svg" class="w-full h-[168px] select-none touch-none"></svg>
+            <svg id="daily-bars-svg" viewBox="0 0 380 168" preserveAspectRatio="none" class="w-full h-[168px] select-none touch-none"></svg>
           </div>
 
           <!-- Compact Color Legend -->
@@ -813,14 +813,14 @@
           </select>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="tx-date-input" class="block text-[11px] font-bold uppercase tracking-wider text-sage-900/55 mb-1">Дата</label>
-            <input id="tx-date-input" type="date" required class="w-full px-3 py-2.5 rounded-xl bg-sand-50 border border-sand-200 text-xs font-bold text-sage-900 focus:outline-none focus:border-sage-700" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="min-w-0">
+            <label for="tx-date-input" class="block text-[11px] font-bold uppercase tracking-wider text-sage-900/55 mb-1 truncate">Дата</label>
+            <input id="tx-date-input" type="date" required class="w-full min-w-0 h-10 px-3 rounded-xl bg-sand-50 border border-sand-200 text-xs font-bold text-sage-900 focus:outline-none focus:border-sage-700" />
           </div>
-          <div>
-            <label for="tx-note-input" class="block text-[11px] font-bold uppercase tracking-wider text-sage-900/55 mb-1">Нотатка (необов'язково)</label>
-            <input id="tx-note-input" type="text" placeholder="Коментар..." class="w-full px-3 py-2.5 rounded-xl bg-sand-50 border border-sand-200 text-xs font-semibold text-sage-900 focus:outline-none focus:border-sage-700" />
+          <div class="min-w-0">
+            <label for="tx-note-input" class="block text-[11px] font-bold uppercase tracking-wider text-sage-900/55 mb-1 truncate">Нотатка</label>
+            <input id="tx-note-input" type="text" placeholder="Коментар (необов'язково)..." class="w-full min-w-0 h-10 px-3 rounded-xl bg-sand-50 border border-sand-200 text-xs font-semibold text-sage-900 focus:outline-none focus:border-sage-700" />
           </div>
         </div>
 
@@ -1369,13 +1369,13 @@
           }
         });
 
-        const width = svg.clientWidth || 380;
+        const width = 380;
         const height = 168;
         const padLeft = 34;
-        const padRight = 8;
+        const padRight = 10;
         const padTop = 10;
         const padBottom = 22;
-        const plotW = Math.max(120, width - padLeft - padRight);
+        const plotW = width - padLeft - padRight;
         const plotH = height - padTop - padBottom;
 
         const maxDayTotal = Math.max(1000, ...daily.map(d => d.total));
@@ -1419,7 +1419,8 @@
           }
 
           if (d.day === 1 || d.day % 5 === 0 || d.day === daysInMonth) {
-            barsHtml += `<text x="${(x + barW / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="#18332B" fill-opacity="0.5" font-size="9">${d.day}</text>`;
+            const labelX = Math.min(width - padRight - 4, Math.max(padLeft + 4, x + barW / 2));
+            barsHtml += `<text x="${labelX.toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="#18332B" fill-opacity="0.5" font-size="9">${d.day}</text>`;
           }
 
           barsHtml += `<rect class="day-hit-col cursor-pointer" data-day-idx="${idx}" x="${(padLeft + idx * colW).toFixed(1)}" y="${padTop}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" />`;
@@ -1453,6 +1454,7 @@
               .filter(t => t.type === 'debt' && t.categoryId === d.id)
               .reduce((s, t) => s + Number(t.amount || 0), 0);
             return {
+              id: d.id,
               name: d.name,
               budget: d.minPayment,
               fact: paid,
@@ -1467,6 +1469,8 @@
               .filter(t => t.categoryId === c.id)
               .reduce((s, t) => s + Number(t.amount || 0), 0);
             return {
+              id: c.id,
+              type: c.type,
               name: c.name,
               budget: c.budget,
               fact,
@@ -1487,9 +1491,9 @@
           const barColor = overLimit ? 'bg-crimsonneg' : (r.isIncome ? 'bg-emeraldpos' : 'bg-sage-700');
 
           return `
-            <div class="py-2.5 grid grid-cols-12 items-center gap-1 text-xs tabular-nums">
+            <div data-breakdown-id="${r.id}" data-breakdown-type="${r.type || 'debt'}" class="breakdown-item-row py-2.5 px-1 -mx-1 rounded-xl hover:bg-sand-50 cursor-pointer grid grid-cols-12 items-center gap-1 text-xs tabular-nums transition">
               <div class="col-span-5 pr-1">
-                <p class="font-bold text-sage-900 truncate">${escapeHtml(r.name)}</p>
+                <p class="font-bold text-sage-900 truncate">${escapeHtml(r.name)} <span class="text-[10px] text-sage-700/70">✎</span></p>
                 <div class="w-full h-1.5 bg-sand-100 rounded-full overflow-hidden mt-1">
                   <div class="h-full ${barColor} rounded-full" style="width:${Math.min(100, pct)}%"></div>
                 </div>
@@ -1504,528 +1508,16 @@
             </div>
           `;
         }).join('');
-      }
 
-      /* =========================================================
-         TAB 2 RENDERING: JOURNAL (OPERATIONS + DAILY BALANCE TABLE)
-      ========================================================== */
-      function renderJournal() {
-        const listBtn = document.getElementById('journal-mode-list');
-        const dailyBtn = document.getElementById('journal-mode-daily');
-        const listCont = document.getElementById('journal-list-container');
-        const dailyCont = document.getElementById('journal-daily-container');
-
-        if (state.journalMode === 'list') {
-          listBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sage-700 text-white shadow-sm transition';
-          dailyBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-sage-900/70 transition';
-          listCont.classList.remove('hidden');
-          dailyCont.classList.add('hidden');
-        } else {
-          dailyBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sage-700 text-white shadow-sm transition';
-          listBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-sage-900/70 transition';
-          dailyCont.classList.remove('hidden');
-          listCont.classList.add('hidden');
-        }
-
-        document.querySelectorAll('.tx-pill').forEach(btn => {
-          const active = btn.getAttribute('data-filter') === state.journalFilter;
-          btn.className = active
-            ? 'tx-pill px-3 py-1.5 rounded-full text-xs font-bold bg-sage-700 text-white shrink-0 transition'
-            : 'tx-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-100 text-sage-900/75 shrink-0 transition';
-        });
-
-        const monthTxs = getMonthTransactions();
-
-        const q = state.journalSearch.trim().toLowerCase();
-        const filtered = monthTxs
-          .filter(t => state.journalFilter === 'all' || t.type === state.journalFilter)
-          .filter(t => {
-            if (!q) return true;
-            const catName = getCategoryName(t.type, t.categoryId).toLowerCase();
-            const note = (t.note || '').toLowerCase();
-            return catName.includes(q) || note.includes(q);
-          })
-          .sort((a, b) => b.date.localeCompare(a.date));
-
-        if (filtered.length === 0) {
-          listCont.innerHTML = `
-            <div class="bg-white rounded-[22px] p-8 border border-sand-200 text-center">
-              <p class="text-sm font-extrabold text-sage-900 mb-1">Операцій не знайдено</p>
-              <p class="text-xs text-sage-900/60">Натисни кнопку <strong>+</strong> внизу праворуч, щоб додати запис.</p>
-            </div>
-          `;
-        } else {
-          listCont.innerHTML = filtered.map(t => {
-            const meta = TYPE_META[t.type] || TYPE_META.expense;
-            const catName = getCategoryName(t.type, t.categoryId);
-            const isIncome = t.type === 'income';
-            const [, mm, dd] = t.date.split('-');
-
-            return `
-              <button type="button" data-edit-tx="${t.id}" class="tx-row-btn w-full text-left bg-white hover:bg-sand-50 active:scale-[0.99] rounded-[20px] p-3.5 border border-sand-200 shadow-[0_1px_6px_rgba(24,51,43,0.02)] flex items-center justify-between gap-3 transition">
-                <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-2xl flex flex-col items-center justify-center shrink-0 font-extrabold text-xs tabular-nums" style="background:${meta.color}18; color:${meta.color}">
-                    <span>${dd}.${mm}</span>
-                  </div>
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <p class="text-sm font-extrabold text-sage-900 truncate">${escapeHtml(catName)}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                      <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${meta.badgeBg}">${meta.label}</span>
-                      ${t.note ? `<span class="text-[11px] text-sage-900/55 truncate">${escapeHtml(t.note)}</span>` : ''}
-                    </div>
-                  </div>
-                </div>
-                <div class="text-right shrink-0 tabular-nums">
-                  <p class="text-sm font-extrabold ${isIncome ? 'text-emeraldpos' : 'text-sage-900'}">
-                    ${isIncome ? '+' : '−'}${formatMoney(t.amount)}
-                  </p>
-                </div>
-              </button>
-            `;
-          }).join('');
-
-          listCont.querySelectorAll('.tx-row-btn').forEach(btn => {
-            btn.addEventListener('click', () => openTxModal(btn.getAttribute('data-edit-tx')));
-          });
-        }
-
-        const [yStr, mStr] = state.selectedMonth.split('-');
-        const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
-        let runningBalance = 0;
-        let rowsHtml = '';
-
-        for (let d = 1; d <= daysInMonth; d++) {
-          const dateStr = `${yStr}-${mStr}-${String(d).padStart(2, '0')}`;
-          const dayTxs = monthTxs.filter(t => t.date === dateStr);
-          const dayInc = dayTxs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-          const dayOut = dayTxs.filter(t => t.type !== 'income').reduce((s, t) => s + Number(t.amount || 0), 0);
-          runningBalance += (dayInc - dayOut);
-
-          const hasActivity = dayInc > 0 || dayOut > 0;
-          rowsHtml += `
-            <tr class="${hasActivity ? 'bg-white font-semibold' : 'bg-sand-50/40 text-sage-900/50'}">
-              <td class="py-2 px-3">${String(d).padStart(2, '0')}.${mStr}.${yStr}</td>
-              <td class="py-2 px-2 text-right ${dayInc > 0 ? 'text-emeraldpos font-bold' : ''}">${dayInc > 0 ? formatMoney(dayInc) : '—'}</td>
-              <td class="py-2 px-2 text-right ${dayOut > 0 ? 'text-terracotta-600 font-bold' : ''}">${dayOut > 0 ? formatMoney(dayOut) : '—'}</td>
-              <td class="py-2 px-3 text-right font-extrabold ${runningBalance >= 0 ? 'text-sage-900' : 'text-crimsonneg'}">${formatMoney(runningBalance)}</td>
-            </tr>
-          `;
-        }
-        document.getElementById('daily-balance-tbody').innerHTML = rowsHtml;
-      }
-
-      /* =========================================================
-         TAB 3 RENDERING: PLAN (BUDGET CATEGORIES)
-      ========================================================== */
-      function renderPlan() {
-        const monthTxs = getMonthTransactions();
-
-        const planInc = state.categories.filter(c => c.type === 'income').reduce((s, c) => s + Number(c.budget || 0), 0);
-        const planOut = state.categories.filter(c => c.type !== 'income').reduce((s, c) => s + Number(c.budget || 0), 0);
-        const net = planInc - planOut;
-
-        document.getElementById('plan-summary-income').textContent = formatMoney(planInc);
-        document.getElementById('plan-summary-outflow').textContent = formatMoney(planOut);
-        const netEl = document.getElementById('plan-summary-net');
-        netEl.textContent = formatMoney(net, true);
-        netEl.className = `text-xs font-extrabold mt-0.5 ${net >= 0 ? 'text-emeraldpos' : 'text-crimsonneg'}`;
-
-        const groups = [
-          { type: 'income', title: 'Доходи', color: '#2D7A53' },
-          { type: 'regular', title: 'Регулярні витрати', color: '#2F5D50' },
-          { type: 'expense', title: 'Повсякденні витрати', color: '#C86D51' },
-          { type: 'subscription', title: 'Підписки', color: '#D99B52' },
-          { type: 'savings', title: 'Заощадження', color: '#3D7565' }
-        ];
-
-        const container = document.getElementById('plan-groups-container');
-        container.innerHTML = groups.map(grp => {
-          const cats = state.categories.filter(c => c.type === grp.type);
-          const grpBudget = cats.reduce((s, c) => s + Number(c.budget || 0), 0);
-          const grpFact = cats.reduce((s, c) => {
-            return s + monthTxs.filter(t => t.categoryId === c.id).reduce((acc, t) => acc + Number(t.amount || 0), 0);
-          }, 0);
-
-          const itemsHtml = cats.map(cat => {
-            const fact = monthTxs
-              .filter(t => t.categoryId === cat.id)
-              .reduce((s, t) => s + Number(t.amount || 0), 0);
-            const pct = cat.budget > 0 ? Math.round((fact / cat.budget) * 100) : 0;
-            const isIncome = grp.type === 'income' || grp.type === 'savings';
-            const over = !isIncome && cat.budget > 0 && fact > cat.budget;
-
-            return `
-              <div class="p-3 rounded-2xl bg-sand-50 border border-sand-200/80 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <button type="button" data-edit-cat="${cat.id}" class="edit-cat-btn text-left font-bold text-xs text-sage-900 hover:text-sage-700 truncate flex-1">
-                    ${escapeHtml(cat.name)} ✎
-                  </button>
-
-                  <div class="flex items-center gap-1 bg-white border border-sand-300 focus-within:border-sage-700 rounded-xl px-2 py-1 shrink-0">
-                    <span class="text-[10px] text-sage-900/50 font-semibold">План:</span>
-                    <input
-                      type="number"
-                      inputmode="numeric"
-                      min="0"
-                      step="50"
-                      data-inline-cat="${cat.id}"
-                      value="${cat.budget}"
-                      class="inline-cat-budget w-16 text-right text-xs font-extrabold text-sage-900 tabular-nums bg-transparent focus:outline-none"
-                    />
-                    <span class="text-[10px] text-sage-900/50 font-bold">${state.currency}</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between text-[11px] tabular-nums">
-                  <span class="text-sage-900/65">Факт: <strong class="text-sage-900">${formatMoney(fact)}</strong></span>
-                  <span class="font-extrabold ${over ? 'text-crimsonneg' : (isIncome && pct >= 100 ? 'text-emeraldpos' : 'text-sage-800')}">
-                    Використано: ${pct}%
-                  </span>
-                </div>
-
-                <div class="w-full h-1.5 bg-sand-200 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full transition-all duration-300 ${over ? 'bg-crimsonneg' : (isIncome ? 'bg-emeraldpos' : 'bg-sage-700')}" style="width:${Math.min(100, pct)}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          return `
-            <section class="bg-white rounded-[24px] p-4 border border-sand-200 shadow-[0_2px_10px_rgba(24,51,43,0.03)]">
-              <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${grp.color}"></span>
-                  <h3 class="text-sm font-extrabold text-sage-900">${grp.title}</h3>
-                </div>
-                <span class="text-xs font-extrabold text-sage-900/75 tabular-nums">${formatMoney(grpFact)} / ${formatMoney(grpBudget)}</span>
-              </div>
-              <div class="space-y-2">
-                ${itemsHtml || `<p class="text-xs text-sage-900/50">Немає категорій</p>`}
-              </div>
-            </section>
-          `;
-        }).join('');
-
-        container.querySelectorAll('.inline-cat-budget').forEach(inp => {
-          inp.addEventListener('change', () => {
-            const id = inp.getAttribute('data-inline-cat');
-            const val = Math.max(0, Number(inp.value) || 0);
-            const cat = state.categories.find(c => c.id === id);
-            if (cat) {
-              cat.budget = val;
-              saveState();
-              renderAll();
-              showToast('План категорії оновлено');
+        container.querySelectorAll('.breakdown-item-row').forEach(row => {
+          row.addEventListener('click', () => {
+            const itemId = row.getAttribute('data-breakdown-id');
+            const itemType = row.getAttribute('data-breakdown-type');
+            if (itemType === 'debt') {
+              openTxModal(null, 'debt', itemId);
+            } else {
+              openCatModal(itemId);
             }
-          });
-        });
-
-        container.querySelectorAll('.edit-cat-btn').forEach(btn => {
-          btn.addEventListener('click', () => openCatModal(btn.getAttribute('data-edit-cat')));
-        });
-      }
-
-      /* =========================================================
-         TAB 4 RENDERING: DEBTS (SNOWBALL VS AVALANCHE)
-      ========================================================== */
-      function simulateDebtPayoff(debtsList, monthlyBudget, method) {
-        if (!debtsList || debtsList.length === 0) {
-          return { months: 0, totalInterest: 0, totalPaid: 0, history: [0], order: [] };
-        }
-
-        const items = debtsList.map(d => ({
-          id: d.id,
-          name: d.name,
-          initialBalance: Number(d.balance),
-          balance: Number(d.balance),
-          apr: Number(d.apr),
-          minPayment: Number(d.minPayment),
-          closedMonth: null
-        }));
-
-        const initialTotal = items.reduce((s, d) => s + d.balance, 0);
-        const history = [initialTotal];
-        let totalInterest = 0;
-        let totalPaid = 0;
-        let month = 0;
-        const maxMonths = 360;
-        const order = [];
-
-        while (items.some(d => d.balance > 0.01) && month < maxMonths) {
-          month++;
-
-          for (const d of items) {
-            if (d.balance > 0.01) {
-              const interest = d.balance * ((d.apr / 100) / 12);
-              d.balance += interest;
-              totalInterest += interest;
-            }
-          }
-
-          const active = items.filter(d => d.balance > 0.01);
-          const reqMin = active.reduce((s, d) => s + Math.min(d.balance, d.minPayment), 0);
-          let budget = Math.max(monthlyBudget, reqMin);
-
-          for (const d of active) {
-            const p = Math.min(d.balance, d.minPayment);
-            d.balance -= p;
-            budget -= p;
-            totalPaid += p;
-            if (d.balance <= 0.01 && d.closedMonth === null) {
-              d.balance = 0;
-              d.closedMonth = month;
-              order.push({ ...d });
-            }
-          }
-
-          while (budget > 0.01) {
-            const cand = items.filter(d => d.balance > 0.01);
-            if (cand.length === 0) break;
-            cand.sort((a, b) => {
-              if (method === 'snowball') {
-                return Math.abs(a.balance - b.balance) > 0.01 ? a.balance - b.balance : b.apr - a.apr;
-              } else {
-                return Math.abs(b.apr - a.apr) > 0.01 ? b.apr - a.apr : a.balance - b.balance;
-              }
-            });
-            const target = cand[0];
-            const extra = Math.min(target.balance, budget);
-            target.balance -= extra;
-            budget -= extra;
-            totalPaid += extra;
-            if (target.balance <= 0.01 && target.closedMonth === null) {
-              target.balance = 0;
-              target.closedMonth = month;
-              order.push({ ...target });
-            }
-          }
-
-          history.push(Math.max(0, items.reduce((s, d) => s + d.balance, 0)));
-        }
-
-        items.forEach(d => {
-          if (d.closedMonth === null) order.push({ ...d, closedMonth: maxMonths });
-        });
-
-        return { months: month, totalInterest, totalPaid, history, order };
-      }
-
-      function renderDebtsTab() {
-        const totalDebt = state.debts.reduce((s, d) => s + Number(d.balance || 0), 0);
-        const totalMin = state.debts.reduce((s, d) => s + Number(d.minPayment || 0), 0);
-
-        document.getElementById('debt-kpi-total').textContent = formatMoney(totalDebt);
-        document.getElementById('debt-kpi-min').textContent = formatMoney(totalMin);
-        document.querySelectorAll('.debt-curr-label').forEach(el => el.textContent = state.currency);
-
-        const slider = document.getElementById('debt-budget-slider');
-        const minSl = Math.max(500, Math.floor(totalMin * 0.5));
-        const maxSl = Math.max(20000, Math.ceil((totalDebt * 0.35 + totalMin) / 1000) * 1000);
-        slider.min = minSl;
-        slider.max = maxSl;
-        slider.value = Math.min(maxSl, Math.max(minSl, state.debtMonthlyBudget));
-
-        const extra = state.debtMonthlyBudget - totalMin;
-        const extraBadge = document.getElementById('debt-extra-badge');
-        const warnBox = document.getElementById('debt-budget-warn');
-
-        if (totalDebt === 0) {
-          extraBadge.textContent = 'Усі борги закрито';
-          warnBox.classList.add('hidden');
-        } else if (extra < 0) {
-          extraBadge.textContent = `Не вистачає ${formatMoney(Math.abs(extra))}`;
-          extraBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-crimsonneg tabular-nums';
-          warnBox.classList.remove('hidden');
-        } else {
-          extraBadge.textContent = `+${formatMoney(extra)} понад мінімум`;
-          extraBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sage-700/10 text-sage-800 tabular-nums';
-          warnBox.classList.add('hidden');
-        }
-
-        const effBudget = Math.max(state.debtMonthlyBudget, totalMin);
-        const sb = simulateDebtPayoff(state.debts, effBudget, 'snowball');
-        const av = simulateDebtPayoff(state.debts, effBudget, 'avalanche');
-        debtSimCache = { snowball: sb, avalanche: av };
-
-        document.getElementById('sb-res-months').textContent = `${sb.months} міс.`;
-        document.getElementById('sb-res-date').textContent = getFutureMonthYear(sb.months);
-        document.getElementById('sb-res-interest').textContent = formatMoney(sb.totalInterest);
-        document.getElementById('sb-res-total').textContent = formatMoney(totalDebt + sb.totalInterest);
-
-        document.getElementById('av-res-months').textContent = `${av.months} міс.`;
-        document.getElementById('av-res-date').textContent = getFutureMonthYear(av.months);
-        document.getElementById('av-res-interest').textContent = formatMoney(av.totalInterest);
-        document.getElementById('av-res-total').textContent = formatMoney(totalDebt + av.totalInterest);
-
-        const diff = Math.abs(Math.round(sb.totalInterest) - Math.round(av.totalInterest));
-        const avCheaper = Math.round(av.totalInterest) < Math.round(sb.totalInterest);
-        const sbCheaper = Math.round(sb.totalInterest) < Math.round(av.totalInterest);
-
-        document.getElementById('debt-badge-av').classList.toggle('hidden', !avCheaper);
-        document.getElementById('debt-badge-sb').classList.toggle('hidden', !sbCheaper);
-        document.getElementById('debt-card-av').className = avCheaper
-          ? 'relative rounded-[18px] p-3 bg-sand-50 border-2 border-sage-700 transition-all'
-          : 'relative rounded-[18px] p-3 bg-sand-50 border border-sand-200 transition-all';
-        document.getElementById('debt-card-sb').className = sbCheaper
-          ? 'relative rounded-[18px] p-3 bg-sand-50 border-2 border-amberwarm-500 transition-all'
-          : 'relative rounded-[18px] p-3 bg-sand-50 border border-sand-200 transition-all';
-
-        document.getElementById('debt-diff-title').textContent = `Різниця у переплаті між методами: ${formatMoney(diff)}`;
-        document.getElementById('debt-diff-desc').textContent = avCheaper
-          ? 'Метод «Лавина» економить більше грошей на відсотках.'
-          : 'Обидва методи майже однакові — обирай той, що психологічно зручніший.';
-
-        renderDebtCurve(sb.history, av.history);
-        renderDebtQueue();
-        renderDebtItemsList();
-      }
-
-      function renderDebtCurve(sbHist, avHist) {
-        const svg = document.getElementById('debt-curve-svg');
-        const scrub = document.getElementById('debt-scrub-bar');
-        const width = svg.clientWidth || 360;
-        const height = 180;
-        const padL = 38, padR = 12, padT = 12, padB = 22;
-        const plotW = Math.max(100, width - padL - padR);
-        const plotH = height - padT - padB;
-
-        const maxM = Math.max(1, sbHist.length - 1, avHist.length - 1);
-        const maxV = Math.max(1000, sbHist[0] || 0, avHist[0] || 0);
-
-        const getX = m => padL + (m / maxM) * plotW;
-        const getY = v => padT + plotH - (v / maxV) * plotH;
-
-        let grid = '';
-        [0, 0.5, 1].forEach(r => {
-          const val = maxV * r;
-          const y = getY(val);
-          const lbl = val === 0 ? '0' : `${Math.round(val / 1000)}k`;
-          grid += `
-            <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#EFECE2" stroke-width="1" />
-            <text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#18332B" fill-opacity="0.45" font-size="9">${lbl}</text>
-          `;
-        });
-
-        const midM = Math.round(maxM / 2);
-        [0, midM, maxM].filter((v, i, a) => a.indexOf(v) === i).forEach(m => {
-          grid += `<text x="${getX(m)}" y="${height - 5}" text-anchor="middle" fill="#18332B" fill-opacity="0.45" font-size="9">${m}</text>`;
-        });
-
-        const pathOf = arr => arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(v).toFixed(1)}`).join(' ');
-
-        svg.innerHTML = `
-          ${grid}
-          <path d="${pathOf(avHist)}" fill="none" stroke="#2F5D50" stroke-width="2.6" stroke-linecap="round" />
-          <path d="${pathOf(sbHist)}" fill="none" stroke="#D99B52" stroke-width="2.6" stroke-dasharray="5 4" stroke-linecap="round" />
-          <g id="debt-marker" class="hidden">
-            <line id="debt-mline" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#2F5D50" stroke-opacity="0.3" stroke-width="1.5" />
-            <circle id="debt-mav" cx="0" cy="0" r="4" fill="#2F5D50" stroke="#FFF" stroke-width="1.5" />
-            <circle id="debt-msb" cx="0" cy="0" r="4" fill="#D99B52" stroke="#FFF" stroke-width="1.5" />
-          </g>
-        `;
-
-        const handleMove = clientX => {
-          const rect = svg.getBoundingClientRect();
-          const rx = Math.max(padL, Math.min(width - padR, clientX - rect.left));
-          const m = Math.round(((rx - padL) / plotW) * maxM);
-          const sv = m < sbHist.length ? sbHist[m] : 0;
-          const av = m < avHist.length ? avHist[m] : 0;
-
-          const mk = document.getElementById('debt-marker');
-          if (mk) {
-            mk.classList.remove('hidden');
-            const x = getX(m);
-            document.getElementById('debt-mline').setAttribute('x1', x);
-            document.getElementById('debt-mline').setAttribute('x2', x);
-            document.getElementById('debt-mav').setAttribute('cx', x);
-            document.getElementById('debt-mav').setAttribute('cy', getY(av));
-            document.getElementById('debt-msb').setAttribute('cx', x);
-            document.getElementById('debt-msb').setAttribute('cy', getY(sv));
-          }
-          scrub.innerHTML = `
-            <span class="font-bold text-sage-900">${m}-й міс. (${getFutureMonthYear(m)})</span>
-            <span class="font-extrabold text-sage-800">Лавина: ${formatMoney(av)} · Куля: ${formatMoney(sv)}</span>
-          `;
-        };
-
-        svg.onmousemove = e => handleMove(e.clientX);
-        svg.ontouchmove = e => { if (e.touches[0]) handleMove(e.touches[0].clientX); };
-        svg.ontouchstart = e => { if (e.touches[0]) handleMove(e.touches[0].clientX); };
-      }
-
-      function renderDebtQueue() {
-        const isSb = state.debtQueueMethod === 'snowball';
-        document.getElementById('debt-queue-sb-btn').className = isSb
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amberwarm-500 text-sage-900 shadow-sm transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-sage-900/70 transition';
-        document.getElementById('debt-queue-av-btn').className = !isSb
-          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sage-700 text-white shadow-sm transition'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-sage-900/70 transition';
-
-        const res = isSb ? debtSimCache.snowball : debtSimCache.avalanche;
-        const cont = document.getElementById('debt-queue-container');
-        if (!res || res.order.length === 0) {
-          cont.innerHTML = `<p class="text-xs text-sage-900/55 text-center py-3">Додай кредит, щоб побачити чергу закриття</p>`;
-          return;
-        }
-
-        cont.innerHTML = res.order.map((item, idx) => `
-          <div class="flex items-center justify-between p-3 rounded-2xl bg-sand-50 border border-sand-200">
-            <div class="flex items-center gap-2.5 min-w-0 pr-2">
-              <span class="w-6 h-6 rounded-full ${isSb ? 'bg-amberwarm-500 text-sage-900' : 'bg-sage-700 text-white'} text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">${idx + 1}</span>
-              <div class="min-w-0">
-                <p class="text-xs font-extrabold text-sage-900 truncate">${escapeHtml(item.name)}</p>
-                <p class="text-[11px] text-sage-900/60 tabular-nums">${formatMoney(item.initialBalance)}</p>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-[10px] text-sage-900/50">Закрито</p>
-              <p class="text-xs font-extrabold text-sage-900">${getFutureMonthYear(item.closedMonth)}</p>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function renderDebtItemsList() {
-        const cont = document.getElementById('debt-items-container');
-        if (state.debts.length === 0) {
-          cont.innerHTML = `<p class="text-xs text-sage-900/60 text-center py-4">Активних боргів немає 🎉</p>`;
-          return;
-        }
-
-        cont.innerHTML = state.debts.map(d => `
-          <div class="p-3.5 rounded-2xl bg-sand-50 border border-sand-200 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <p class="text-sm font-extrabold text-sage-900 truncate">${escapeHtml(d.name)}</p>
-                <p class="text-[11px] text-sage-900/65 tabular-nums">${Number(d.apr).toFixed(1)}% · min. ${formatMoney(d.minPayment)}</p>
-              </div>
-              <p class="text-base font-extrabold text-sage-900 tabular-nums shrink-0">${formatMoney(d.balance)}</p>
-            </div>
-
-            <div class="flex items-center gap-2 pt-1 border-t border-sand-200/70">
-              <button type="button" data-pay-debt="${d.id}" class="quick-pay-debt-btn flex-1 py-2 px-3 rounded-xl bg-sage-700 hover:bg-sage-800 active:scale-[0.99] text-white text-xs font-bold transition">
-                Записати платіж
-              </button>
-              <button type="button" data-edit-debt="${d.id}" class="edit-debt-btn py-2 px-3 rounded-xl bg-white border border-sand-200 hover:bg-sand-100 text-sage-900 text-xs font-bold transition">
-                Змінити
-              </button>
-            </div>
-          </div>
-        `).join('');
-
-        cont.querySelectorAll('.quick-pay-debt-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const debtId = btn.getAttribute('data-pay-debt');
-            openTxModal(null, 'debt', debtId);
-          });
-        });
-
-        cont.querySelectorAll('.edit-debt-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            openDebtModal(btn.getAttribute('data-edit-debt'));
           });
         });
       }
