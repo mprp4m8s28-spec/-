@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Сімейна каса — План виходу з боргів</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FCFBF8',
+              100: '#F8F6F0',
+              200: '#EFECE2',
+              300: '#E5E0D2',
+            },
+            forest: {
+              700: '#2A5840',
+              800: '#214734',
+              900: '#163324',
+              950: '#0F2419',
+            },
+            amberwarm: {
+              400: '#F2B84B',
+              500: '#E5A93C',
+              600: '#C98E24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #EAE6DC;
+      color: #163324;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: none;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Hide number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Custom smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(22, 51, 36, 0.2);
+      border-radius: 999px;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: #E5E0D2;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #163324;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      margin-top: -8px;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      background: #E5E0D2;
+      border-radius: 999px;
+    }
+    input[type="range"]::-moz-range-thumb {
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #163324;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.5;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-sheet {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-4">
+
+  <!-- Mobile App Shell -->
+  <div id="app-shell" class="w-full max-w-[460px] min-h-screen sm:min-h-[860px] bg-cream-100 sm:rounded-[36px] sm:shadow-2xl sm:border sm:border-cream-300 flex flex-col relative overflow-x-hidden pb-24">
+
+    <!-- Top Dark Forest Header -->
+    <header class="bg-forest-900 text-white px-5 pt-5 pb-7 rounded-b-[28px] shadow-md sticky top-0 z-20">
+      <div class="flex items-center justify-between">
+        <button id="reset-demo-btn" type="button" title="Налаштування та скидання" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 flex items-center justify-center transition">
+          <svg class="w-5 h-5 text-cream-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <div class="text-center">
+          <p class="text-[11px] font-semibold tracking-[0.14em] uppercase text-cream-200/80">СІМЕЙНА КАСА</p>
+          <h1 class="text-lg font-bold tracking-tight text-white">Сімейний бюджет</h1>
+        </div>
+
+        <button id="header-add-btn" type="button" title="Додати борг" class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="px-4 pt-5 space-y-4 flex-1">
+
+      <!-- Section Title & Share Button -->
+      <section id="sec-plan" class="scroll-mt-24">
+        <div class="flex items-end justify-between mb-3.5 px-0.5">
+          <div>
+            <p class="text-[11px] font-bold tracking-[0.1em] uppercase text-forest-800/60">СІМЕЙНА КАСА</p>
+            <h2 class="text-[26px] leading-tight font-extrabold text-forest-950 tracking-tight">План виходу з боргів</h2>
+          </div>
+          <button id="copy-plan-btn" type="button" class="px-3 py-2 rounded-xl bg-white border border-cream-300 text-xs font-semibold text-forest-900 hover:bg-cream-50 active:scale-95 transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-3.5 h-3.5 text-forest-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Копіювати</span>
+          </button>
+        </div>
+
+        <!-- Top 2 KPI Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-[20px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+            <p class="text-xs font-medium text-forest-900/70 mb-1.5">Усього боргів</p>
+            <p id="kpi-total-debt" class="text-[22px] font-extrabold text-forest-950 tabular-nums tracking-tight">95 000 грн</p>
+          </div>
+          <div class="bg-white rounded-[20px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+            <p class="text-xs font-medium text-forest-900/70 mb-1.5">Сума мінімальних платежів</p>
+            <p id="kpi-min-payments" class="text-[22px] font-extrabold text-forest-950 tabular-nums tracking-tight">7 100 грн</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Monthly Budget Input Card -->
+      <section class="bg-white rounded-[22px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+        <div class="flex items-center justify-between mb-2">
+          <label for="monthly-budget-input" class="text-xs font-medium text-forest-900/75">Щомісяця віддаю на борги</label>
+          <span id="extra-payment-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-900/10 text-forest-900 tabular-nums">
+            +900 грн понад мінімум
+          </span>
+        </div>
+
+        <div class="relative flex items-center bg-cream-50 border-2 border-cream-300 focus-within:border-forest-800 rounded-2xl px-3.5 py-2.5 transition">
+          <input
+            id="monthly-budget-input"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="100"
+            value="8000"
+            class="w-full bg-transparent text-xl font-bold text-forest-950 tabular-nums focus:outline-none pr-12"
+          />
+          <span id="currency-suffix" class="absolute right-4 text-base font-medium text-forest-900/50 select-none">грн</span>
+        </div>
+
+        <!-- Quick Slider & Step Buttons -->
+        <div class="mt-3 flex items-center gap-3">
+          <button id="budget-minus-btn" type="button" class="w-9 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-forest-900 font-bold text-lg flex items-center justify-center shrink-0 transition">−</button>
+          <input id="monthly-budget-slider" type="range" min="1000" max="50000" step="100" value="8000" />
+          <button id="budget-plus-btn" type="button" class="w-9 h-9 rounded-xl bg-cream-100 hover:bg-cream-200 active:scale-95 text-forest-900 font-bold text-lg flex items-center justify-center shrink-0 transition">+</button>
+        </div>
+
+        <!-- Validation Warning if Budget < Minimum Payments -->
+        <div id="budget-warning" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-900 text-xs leading-relaxed">
+          <p class="font-semibold mb-1">Сума менша за мінімальні платежі!</p>
+          <p id="budget-warning-text" class="text-red-800/90 mb-2">Щоб не виникало прострочень, щомісячний платіж має бути не меншим за суму обов'язкових платежів.</p>
+          <button id="fix-budget-btn" type="button" class="px-3 py-1.5 rounded-lg bg-red-700 text-white font-semibold text-xs hover:bg-red-800 transition">
+            Встановити мінімум + 900 грн
+          </button>
+        </div>
+      </section>
+
+      <!-- Strategy Comparison: Snowball vs Avalanche -->
+      <section class="bg-white rounded-[24px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+        <h3 class="text-xl font-extrabold text-forest-950 tracking-tight mb-3.5">Снігова куля чи лавина?</h3>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Snowball Card -->
+          <div id="card-snowball" class="relative rounded-[18px] p-3.5 bg-cream-50 border border-cream-300 flex flex-col justify-between transition-all">
+            <div id="badge-snowball" class="hidden absolute -top-3 left-1/2 -translate-x-1/2 bg-forest-900 text-white text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap">
+              НАЙДЕШЕВШЕ
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amberwarm-500 shrink-0"></span>
+                <h4 class="text-base font-extrabold text-forest-950">Снігова куля</h4>
+              </div>
+
+              <div class="space-y-2.5 mt-2">
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">За скільки місяців закриєш усі борги</p>
+                  <p id="sb-months" class="text-lg font-extrabold text-forest-950 tabular-nums mt-0.5">16 міс.</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">День без боргів</p>
+                  <p id="sb-date" class="text-sm font-extrabold text-forest-950 mt-0.5">квітень 2028</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">Відсотків сплачено всього</p>
+                  <p id="sb-interest" class="text-sm font-extrabold text-forest-950 tabular-nums mt-0.5">25 024 грн</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">Повернено всього</p>
+                  <p id="sb-total" class="text-sm font-extrabold text-forest-950 tabular-nums mt-0.5">120 024 грн</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Avalanche Card -->
+          <div id="card-avalanche" class="relative rounded-[18px] p-3.5 bg-cream-50 border-2 border-forest-900/20 flex flex-col justify-between transition-all">
+            <div id="badge-avalanche" class="absolute -top-3 left-1/2 -translate-x-1/2 bg-forest-900 text-white text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm whitespace-nowrap">
+              НАЙДЕШЕВШЕ
+            </div>
+
+            <div>
+              <div class="flex items-center gap-1.5 mb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-forest-900 shrink-0"></span>
+                <h4 class="text-base font-extrabold text-forest-950">Лавина</h4>
+              </div>
+
+              <div class="space-y-2.5 mt-2">
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">За скільки місяців закриєш усі борги</p>
+                  <p id="av-months" class="text-lg font-extrabold text-forest-950 tabular-nums mt-0.5">15 міс.</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">День без боргів</p>
+                  <p id="av-date" class="text-sm font-extrabold text-forest-950 mt-0.5">березень 2028</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">Відсотків сплачено всього</p>
+                  <p id="av-interest" class="text-sm font-extrabold text-forest-950 tabular-nums mt-0.5">24 736 грн</p>
+                </div>
+
+                <div>
+                  <p class="text-[11px] leading-snug text-forest-900/65">Повернено всього</p>
+                  <p id="av-total" class="text-sm font-extrabold text-forest-950 tabular-nums mt-0.5">119 736 грн</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Difference Callout -->
+        <div class="mt-3 rounded-2xl bg-cream-200/70 px-3.5 py-3 border border-cream-300/80">
+          <p id="diff-title" class="text-xs font-bold text-forest-950 tabular-nums">Різниця у відсотках між методами: 288 грн</p>
+          <p id="diff-subtitle" class="text-xs text-forest-900/75 mt-0.5 leading-relaxed">Метод лавини дешевший: ти сплатиш менше відсотків.</p>
+        </div>
+      </section>
+
+      <!-- Monthly Burn-down Chart -->
+      <section id="sec-chart" class="scroll-mt-24 bg-white rounded-[24px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-lg font-extrabold text-forest-950 tracking-tight">Загальний борг помісячно</h3>
+          <span class="text-xs font-medium text-forest-900/50">міс.</span>
+        </div>
+
+        <!-- Interactive Tooltip Bar on Scrubbing -->
+        <div id="chart-scrub-info" class="h-8 mb-1 px-2.5 rounded-xl bg-cream-100 flex items-center justify-between text-[11px] tabular-nums">
+          <span class="text-forest-900/65">Торкнись графіка, щоб побачити залишок по місяцях</span>
+        </div>
+
+        <!-- Responsive SVG Container -->
+        <div class="w-full relative select-none touch-none" id="chart-wrapper">
+          <svg id="debt-chart" class="w-full h-[195px] overflow-visible"></svg>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-5 mt-2 pt-1 text-xs font-medium text-forest-900/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amberwarm-500 inline-block"></span>
+            <span>Снігова куля</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-forest-900 inline-block"></span>
+            <span>Лавина</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Payoff Queue Section ("Черга") -->
+      <section class="bg-white rounded-[24px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+        <h3 class="text-lg font-extrabold text-forest-950 tracking-tight mb-3">Черга</h3>
+
+        <!-- Segmented Control -->
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-cream-200/80 mb-3.5">
+          <button id="queue-tab-snowball" type="button" class="py-2 px-3 rounded-xl text-xs font-bold transition-all text-forest-900/70">
+            Снігова куля
+          </button>
+          <button id="queue-tab-avalanche" type="button" class="py-2 px-3 rounded-xl text-xs font-bold transition-all bg-forest-900 text-white shadow-sm">
+            Лавина
+          </button>
+        </div>
+
+        <!-- Dynamic Queue List -->
+        <div id="queue-list" class="space-y-2">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Expandable Explanation Accordion -->
+        <div class="mt-3 pt-2 border-t border-cream-200">
+          <button id="how-it-works-toggle" type="button" class="w-full py-1.5 flex items-center justify-between text-xs font-semibold text-forest-800 hover:text-forest-950 transition">
+            <span>Як працюють методи</span>
+            <svg id="how-it-works-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="how-it-works-content" class="hidden mt-2 p-3 rounded-2xl bg-cream-100 text-xs text-forest-900/80 space-y-2 leading-relaxed">
+            <p><strong class="text-forest-950">● Снігова куля:</strong> ти вносиш мінімальні платежі по всіх кредитах, а весь залишок бюджету кидаєш на <em>найменший за сумою</em> борг. Це дає швидку психологічну перемогу та звільняє кошти для наступного боргу.</p>
+            <p><strong class="text-forest-950">● Лавина:</strong> увесь вільний залишок бюджету спрямовується на борг із <em>найвищою відсотковою ставкою</em>. Математично це найвигідніший спосіб, який заощаджує найбільше грошей на переплаті.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editable Debts List ("Твої борги") -->
+      <section id="sec-debts" class="scroll-mt-24 bg-white rounded-[24px] p-4 border border-cream-300 shadow-[0_2px_10px_rgba(22,51,36,0.03)]">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-extrabold text-forest-950 tracking-tight">Твої борги</h3>
+          <span id="debts-count-badge" class="text-xs font-semibold text-forest-900/60 tabular-nums">4 борги</span>
+        </div>
+
+        <!-- Debt Cards -->
+        <div id="debts-list" class="space-y-2.5">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Add Debt Button -->
+        <button id="add-debt-btn" type="button" class="mt-3.5 w-full py-3.5 px-4 rounded-2xl bg-cream-100 hover:bg-cream-200/80 active:scale-[0.99] border border-cream-300 text-sm font-bold text-forest-950 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4 text-forest-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span>Додати борг</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom App Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-white/95 backdrop-blur-md border-t border-cream-300 px-3 py-2 flex items-center justify-around z-30 sm:rounded-b-[36px]">
+      <button type="button" data-target="sec-plan" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-forest-950 font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="text-[10px]">План</span>
+      </button>
+
+      <button type="button" data-target="sec-chart" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-forest-900/55 hover:text-forest-900 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+        </svg>
+        <span class="text-[10px]">Графік</span>
+      </button>
+
+      <button type="button" data-target="sec-debts" class="nav-btn flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-forest-900/55 hover:text-forest-900 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+        </svg>
+        <span class="text-[10px]">Борги</span>
+      </button>
+
+      <button type="button" id="nav-settings-btn" class="flex flex-col items-center gap-1 py-1 px-3 rounded-xl text-forest-900/55 hover:text-forest-900 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="text-[10px]">Опції</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / Edit Debt Modal -->
+  <div id="debt-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-forest-950/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-[460px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-cream-300">
+      <div class="flex items-center justify-between mb-4">
+        <h4 id="modal-title" class="text-lg font-extrabold text-forest-950">Додати борг</h4>
+        <button id="close-modal-btn" type="button" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 flex items-center justify-center text-forest-900">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="debt-form" class="space-y-3.5">
+        <input type="hidden" id="debt-id-field" />
+
+        <div>
+          <label for="debt-name-field" class="block text-xs font-semibold text-forest-900/75 mb-1">Назва кредиту або боргу</label>
+          <input
+            id="debt-name-field"
+            type="text"
+            required
+            placeholder="Наприклад: Кредитна картка"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border border-cream-300 focus:border-forest-800 focus:outline-none text-sm font-semibold text-forest-950"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="debt-balance-field" class="block text-xs font-semibold text-forest-900/75 mb-1">Залишок боргу</label>
+            <div class="relative flex items-center">
+              <input
+                id="debt-balance-field"
+                type="number"
+                inputmode="decimal"
+                min="1"
+                step="any"
+                required
+                placeholder="15000"
+                class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-cream-50 border border-cream-300 focus:border-forest-800 focus:outline-none text-sm font-bold text-forest-950 tabular-nums"
+              />
+              <span class="modal-currency absolute right-3 text-xs font-medium text-forest-900/50">грн</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="debt-apr-field" class="block text-xs font-semibold text-forest-900/75 mb-1">Річна ставка (%)</label>
+            <div class="relative flex items-center">
+              <input
+                id="debt-apr-field"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="500"
+                step="0.1"
+                required
+                placeholder="36.0"
+                class="w-full px-3.5 py-2.5 pr-8 rounded-xl bg-cream-50 border border-cream-300 focus:border-forest-800 focus:outline-none text-sm font-bold text-forest-950 tabular-nums"
+              />
+              <span class="absolute right-3 text-xs font-medium text-forest-900/50">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label for="debt-min-field" class="block text-xs font-semibold text-forest-900/75 mb-1">Мінімальний платіж на місяць</label>
+          <div class="relative flex items-center">
+            <input
+              id="debt-min-field"
+              type="number"
+              inputmode="decimal"
+              min="1"
+              step="any"
+              required
+              placeholder="1000"
+              class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-cream-50 border border-cream-300 focus:border-forest-800 focus:outline-none text-sm font-bold text-forest-950 tabular-nums"
+            />
+            <span class="modal-currency absolute right-3 text-xs font-medium text-forest-900/50">грн</span>
+          </div>
+        </div>
+
+        <p id="modal-error" class="hidden text-xs font-semibold text-red-600"></p>
+
+        <div class="pt-2 flex items-center gap-2.5">
+          <button id="delete-debt-btn" type="button" class="hidden py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs transition">
+            Видалити
+          </button>
+          <button type="submit" class="flex-1 py-3 px-4 rounded-xl bg-forest-900 hover:bg-forest-800 active:scale-[0.99] text-white font-bold text-sm transition shadow-sm">
+            Зберегти борг
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Options / Demo Reset Modal -->
+  <div id="options-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-forest-950/50 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="modal-sheet w-full max-w-[460px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-cream-300">
+      <div class="flex items-center justify-between mb-4">
+        <h4 class="text-lg font-extrabold text-forest-950">Налаштування плану</h4>
+        <button id="close-options-btn" type="button" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 flex items-center justify-center text-forest-900">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-forest-900/75 mb-2">Валюта розрахунку</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-curr="грн" class="curr-btn py-2.5 rounded-xl border text-xs font-bold transition bg-forest-900 text-white border-forest-900">Гривня (грн)</button>
+            <button type="button" data-curr="$" class="curr-btn py-2.5 rounded-xl border text-xs font-bold transition bg-cream-50 text-forest-900 border-cream-300">Долар ($)</button>
+            <button type="button" data-curr="€" class="curr-btn py-2.5 rounded-xl border text-xs font-bold transition bg-cream-50 text-forest-900 border-cream-300">Євро (€)</button>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-cream-200 space-y-2">
+          <button id="restore-demo-action" type="button" class="w-full py-3 px-4 rounded-xl bg-cream-100 hover:bg-cream-200 text-forest-950 font-bold text-xs text-left flex items-center justify-between transition">
+            <span>Відновити приклад з відео (4 борги, 95 000 грн)</span>
+            <span>↺</span>
+          </button>
+          <button id="clear-all-action" type="button" class="w-full py-3 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs text-left flex items-center justify-between transition">
+            <span>Очистити всі борги</span>
+            <span>✕</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+    <div id="toast-text" class="bg-forest-950 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+      Скопійовано!
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Default preset matching the video example
+      const DEFAULT_DEBTS = [
+        { id: 'd1', name: 'Кредитна картка', balance: 30000, apr: 37.2, minPayment: 1500 },
+        { id: 'd2', name: 'Споживчий кредит', balance: 45000, apr: 40.0, minPayment: 2800 },
+        { id: 'd3', name: 'Оплата частинами (телевізор)', balance: 12000, apr: 0.0, minPayment: 2000 },
+        { id: 'd4', name: 'Овердрафт', balance: 8000, apr: 42.0, minPayment: 800 }
+      ];
+
+      const STORAGE_KEY = 'simeina_kasa_debt_plan_v1';
+
+      const UKRAINIAN_MONTHS = [
+        'січень', 'лютий', 'березень', 'квітень', 'травень', 'червень',
+        'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'
+      ];
+
+      // Application state
+      let state = {
+        debts: JSON.parse(JSON.stringify(DEFAULT_DEBTS)),
+        monthlyBudget: 8000,
+        currency: 'грн',
+        activeQueueTab: 'avalanche',
+        howItWorksOpen: false
+      };
+
+      let latestResults = {
+        snowball: null,
+        avalanche: null
+      };
+
+      // Load saved state if available
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.debts)) state.debts = parsed.debts;
+            if (typeof parsed.monthlyBudget === 'number') state.monthlyBudget = parsed.monthlyBudget;
+            if (typeof parsed.currency === 'string') state.currency = parsed.currency;
+            if (parsed.activeQueueTab === 'snowball' || parsed.activeQueueTab === 'avalanche') {
+              state.activeQueueTab = parsed.activeQueueTab;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not read localStorage:', e);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            debts: state.debts,
+            monthlyBudget: state.monthlyBudget,
+            currency: state.currency,
+            activeQueueTab: state.activeQueueTab
+          }));
+        } catch (e) {
+          console.warn('Could not save localStorage:', e);
+        }
+      }
+
+      // Formatting helpers
+      function formatMoney(amount) {
+        const rounded = Math.round(amount || 0);
+        const formatted = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return `${formatted} ${state.currency}`;
+      }
+
+      function formatPercent(val) {
+        return Number(val).toFixed(1).replace('.', ',') + ' %';
+      }
+
+      function getFutureMonthYear(monthsAhead) {
+        const now = new Date();
+        const target = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
+        const mName = UKRAINIAN_MONTHS[target.getMonth()];
+        return `${mName} ${target.getFullYear()}`;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const text = document.getElementById('toast-text');
+        text.textContent = msg;
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          toast.classList.remove('opacity-100');
+          toast.classList.add('opacity-0');
+        }, 2300);
+      }
+
+      /**
+       * Core Month-by-Month Debt Amortization Simulation
+       * @param {Array} debtsList
+       * @param {number} monthlyBudget
+       * @param {'snowball' | 'avalanche'} method
+       */
+      function simulatePayoff(debtsList, monthlyBudget, method) {
+        if (!debtsList || debtsList.length === 0) {
+          return {
+            months: 0,
+            totalInterest: 0,
+            totalPaid: 0,
+            history: [0],
+            payoffOrder: [],
+            infinite: false
+          };
+        }
+
+        // Deep copy active debts
+        const items = debtsList.map(d => ({
+          id: d.id,
+          name: d.name,
+          initialBalance: Number(d.balance),
+          balance: Number(d.balance),
+          apr: Number(d.apr),
+          minPayment: Number(d.minPayment),
+          closedMonth: null
+        }));
+
+        const initialTotal = items.reduce((acc, d) => acc + d.balance, 0);
+        const history = [initialTotal];
+        let totalInterest = 0;
+        let totalPaid = 0;
+        let month = 0;
+        const maxMonths = 360; // 30 years safeguard
+        const payoffOrder = [];
+
+        while (items.some(d => d.balance > 0.01) && month < maxMonths) {
+          month++;
+
+          // 1. Accrue monthly interest on each active debt
+          for (const d of items) {
+            if (d.balance > 0.01) {
+              const monthlyRate = (d.apr / 100) / 12;
+              const interest = d.balance * monthlyRate;
+              d.balance += interest;
+              totalInterest += interest;
+            }
+          }
+
+          // Determine effective budget for this month (at least sum of required minimums if user entered less, for simulation stability)
+          const activeDebts = items.filter(d => d.balance > 0.01);
+          const sumRequiredMins = activeDebts.reduce((acc, d) => acc + Math.min(d.balance, d.minPayment), 0);
+          let availableBudget = Math.max(monthlyBudget, sumRequiredMins);
+
+          // 2. Pay minimum payments first on all active debts
+          for (const d of activeDebts) {
+            const minPay = Math.min(d.balance, d.minPayment);
+            d.balance -= minPay;
+            availableBudget -= minPay;
+            totalPaid += minPay;
+
+            if (d.balance <= 0.01 && d.closedMonth === null) {
+              d.balance = 0;
+              d.closedMonth = month;
+              payoffOrder.push({ ...d });
+            }
+          }
+
+          // 3. Sort remaining active debts by strategy priority & apply snowball/avalanche rollover extra funds
+          while (availableBudget > 0.01) {
+            const candidates = items.filter(d => d.balance > 0.01);
+            if (candidates.length === 0) break;
+
+            candidates.sort((a, b) => {
+              if (method === 'snowball') {
+                if (Math.abs(a.balance - b.balance) > 0.01) return a.balance - b.balance;
+                return b.apr - a.apr;
+              } else {
+                if (Math.abs(b.apr - a.apr) > 0.01) return b.apr - a.apr;
+                return a.balance - b.balance;
+              }
+            });
+
+            const target = candidates[0];
+            const extraPay = Math.min(target.balance, availableBudget);
+            target.balance -= extraPay;
+            availableBudget -= extraPay;
+            totalPaid += extraPay;
+
+            if (target.balance <= 0.01 && target.closedMonth === null) {
+              target.balance = 0;
+              target.closedMonth = month;
+              payoffOrder.push({ ...target });
+            }
+          }
+
+          const remainingTotal = items.reduce((acc, d) => acc + d.balance, 0);
+          history.push(Math.max(0, remainingTotal));
+        }
+
+        // Include any unclosed debts if capped at maxMonths
+        for (const d of items) {
+          if (d.closedMonth === null) {
+            payoffOrder.push({ ...d, closedMonth: maxMonths });
+          }
+        }
+
+        return {
+          months: month,
+          totalInterest,
+          totalPaid,
+          history,
+          payoffOrder,
+          infinite: month >= maxMonths
+        };
+      }
+
+      // Render Interactive SVG Chart
+      function renderChart(snowballHistory, avalancheHistory) {
+        const svg = document.getElementById('debt-chart');
+        const scrubInfo = document.getElementById('chart-scrub-info');
+        const width = svg.clientWidth || 360;
+        const height = 195;
+
+        const padLeft = 40;
+        const padRight = 14;
+        const padTop = 14;
+        const padBottom = 26;
+
+        const plotW = Math.max(100, width - padLeft - padRight);
+        const plotH = Math.max(80, height - padTop - padBottom);
+
+        const maxMonths = Math.max(1, snowballHistory.length - 1, avalancheHistory.length - 1);
+        const maxVal = Math.max(1000, snowballHistory[0] || 0, avalancheHistory[0] || 0);
+
+        const getX = (m) => padLeft + (m / maxMonths) * plotW;
+        const getY = (val) => padTop + plotH - (val / maxVal) * plotH;
+
+        // Build horizontal grid lines (0, 25%, 50%, 75%, 100%)
+        let gridHtml = '';
+        const steps = 4;
+        for (let i = 0; i <= steps; i++) {
+          const ratio = i / steps;
+          const val = maxVal * ratio;
+          const y = getY(val);
+          const label = val === 0 ? '0' : (val >= 1000 ? `${Math.round(val / 1000)}k` : Math.round(val));
+          gridHtml += `
+            <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#EFECE2" stroke-width="1" />
+            <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="#163324" fill-opacity="0.45" font-size="10" font-weight="500">${label}</text>
+          `;
+        }
+
+        // X-axis tick labels (0, mid, max)
+        const midMonth = Math.round(maxMonths / 2);
+        const xTicks = [0, midMonth, maxMonths].filter((v, idx, arr) => arr.indexOf(v) === idx);
+        let xAxisHtml = '';
+        xTicks.forEach(m => {
+          const x = getX(m);
+          xAxisHtml += `
+            <text x="${x}" y="${height - 6}" text-anchor="middle" fill="#163324" fill-opacity="0.45" font-size="10" font-weight="500">${m}</text>
+          `;
+        });
+
+        // Build path strings
+        const makePath = (arr) => arr.map((val, idx) => `${idx === 0 ? 'M' : 'L'} ${getX(idx).toFixed(1)} ${getY(val).toFixed(1)}`).join(' ');
+        const makeArea = (arr) => {
+          if (arr.length < 2) return '';
+          const line = makePath(arr);
+          const lastX = getX(arr.length - 1).toFixed(1);
+          const firstX = getX(0).toFixed(1);
+          const baseY = getY(0).toFixed(1);
+          return `${line} L ${lastX} ${baseY} L ${firstX} ${baseY} Z`;
+        };
+
+        const avPath = makePath(avalancheHistory);
+        const avArea = makeArea(avalancheHistory);
+        const sbPath = makePath(snowballHistory);
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="avGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#163324" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#163324" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${xAxisHtml}
+          <path d="${avArea}" fill="url(#avGradient)" />
+          <path d="${avPath}" fill="none" stroke="#163324" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${sbPath}" fill="none" stroke="#E5A93C" stroke-width="2.6" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round" />
+          <g id="scrub-marker" class="hidden">
+            <line id="scrub-line" x1="0" y1="${padTop}" x2="0" y2="${padTop + plotH}" stroke="#163324" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="3 3" />
+            <circle id="scrub-dot-av" cx="0" cy="0" r="4.5" fill="#163324" stroke="#FFFFFF" stroke-width="2" />
+            <circle id="scrub-dot-sb" cx="0" cy="0" r="4.5" fill="#E5A93C" stroke="#FFFFFF" stroke-width="2" />
+          </g>
+        `;
+
+        // Interactive touch & mouse scrub handler
+        const handleScrub = (clientX) => {
+          const rect = svg.getBoundingClientRect();
+          const relX = clientX - rect.left;
+          const clampedX = Math.max(padLeft, Math.min(width - padRight, relX));
+          const ratio = (clampedX - padLeft) / plotW;
+          const m = Math.round(ratio * maxMonths);
+
+          const sbVal = m < snowballHistory.length ? snowballHistory[m] : 0;
+          const avVal = m < avalancheHistory.length ? avalancheHistory[m] : 0;
+
+          const marker = document.getElementById('scrub-marker');
+          const line = document.getElementById('scrub-line');
+          const dotAv = document.getElementById('scrub-dot-av');
+          const dotSb = document.getElementById('scrub-dot-sb');
+
+          if (marker && line && dotAv && dotSb) {
+            const xPos = getX(m);
+            marker.classList.remove('hidden');
+            line.setAttribute('x1', xPos);
+            line.setAttribute('x2', xPos);
+            dotAv.setAttribute('cx', xPos);
+            dotAv.setAttribute('cy', getY(avVal));
+            dotSb.setAttribute('cx', xPos);
+            dotSb.setAttribute('cy', getY(sbVal));
+          }
+
+          scrubInfo.innerHTML = `
+            <span class="font-bold text-forest-950">${m}-й міс. (${getFutureMonthYear(m)})</span>
+            <span class="flex items-center gap-2.5">
+              <span class="text-amberwarm-600 font-bold">● ${formatMoney(sbVal)}</span>
+              <span class="text-forest-900 font-bold">● ${formatMoney(avVal)}</span>
+            </span>
+          `;
+        };
+
+        svg.onmousemove = (e) => handleScrub(e.clientX);
+        svg.ontouchmove = (e) => {
+          if (e.touches && e.touches[0]) {
+            handleScrub(e.touches[0].clientX);
+          }
+        };
+        svg.ontouchstart = (e) => {
+          if (e.touches && e.touches[0]) {
+            handleScrub(e.touches[0].clientX);
+          }
+        };
+      }
+
+      // Render Queue List ("Черга")
+      function renderQueue() {
+        const container = document.getElementById('queue-list');
+        const tabSb = document.getElementById('queue-tab-snowball');
+        const tabAv = document.getElementById('queue-tab-avalanche');
+
+        if (state.activeQueueTab === 'snowball') {
+          tabSb.className = 'py-2 px-3 rounded-xl text-xs font-bold transition-all bg-amberwarm-500 text-forest-950 shadow-sm';
+          tabAv.className = 'py-2 px-3 rounded-xl text-xs font-bold transition-all text-forest-900/70 hover:text-forest-950';
+        } else {
+          tabAv.className = 'py-2 px-3 rounded-xl text-xs font-bold transition-all bg-forest-900 text-white shadow-sm';
+          tabSb.className = 'py-2 px-3 rounded-xl text-xs font-bold transition-all text-forest-900/70 hover:text-forest-950';
+        }
+
+        const activeResult = state.activeQueueTab === 'snowball' ? latestResults.snowball : latestResults.avalanche;
+
+        if (!activeResult || activeResult.payoffOrder.length === 0) {
+          container.innerHTML = `<p class="text-xs text-forest-900/60 text-center py-4">Додай хоча б один борг, щоб побачити чергу погашення.</p>`;
+          return;
+        }
+
+        container.innerHTML = activeResult.payoffOrder.map((item, index) => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-cream-50 border border-cream-200">
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+              <div class="w-7 h-7 rounded-full ${state.activeQueueTab === 'snowball' ? 'bg-amberwarm-500 text-forest-950' : 'bg-forest-900 text-white'} text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">
+                ${index + 1}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-forest-950 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-xs text-forest-900/65 tabular-nums">${formatMoney(item.initialBalance)}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[11px] text-forest-900/55">Закрито</p>
+              <p class="text-xs font-extrabold text-forest-950">${getFutureMonthYear(item.closedMonth)}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Editable Debts List ("Твої борги")
+      function renderDebtsList() {
+        const list = document.getElementById('debts-list');
+        const countBadge = document.getElementById('debts-count-badge');
+        const n = state.debts.length;
+        const word = n === 1 ? 'борг' : (n >= 2 && n <= 4 ? 'борги' : 'боргів');
+        countBadge.textContent = `${n} ${word}`;
+
+        if (n === 0) {
+          list.innerHTML = `
+            <div class="p-6 rounded-2xl bg-cream-50 border border-dashed border-cream-300 text-center">
+              <p class="text-sm font-bold text-forest-950 mb-1">Боргів немає 🎉</p>
+              <p class="text-xs text-forest-900/65">Натисни «Додати борг», щоб розрахувати власний план виходу з кредитів.</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = state.debts.map(debt => `
+          <button type="button" data-edit-id="${debt.id}" class="debt-card-btn w-full text-left flex items-center justify-between p-3.5 rounded-2xl bg-cream-50 hover:bg-cream-200/60 active:scale-[0.99] border border-cream-200 transition group">
+            <div class="flex items-center gap-3 min-w-0 pr-2">
+              <div class="w-10 h-10 rounded-xl bg-red-100/80 text-red-700 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-forest-950 truncate group-hover:text-forest-800">${escapeHtml(debt.name)}</p>
+                <p class="text-xs text-forest-900/65 tabular-nums mt-0.5">
+                  ${formatPercent(debt.apr)} · min. ${formatMoney(debt.minPayment)}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-forest-950 tabular-nums">${formatMoney(debt.balance)}</span>
+              <svg class="w-4 h-4 text-forest-900/35 group-hover:text-forest-900 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </button>
+        `).join('');
+
+        // Bind edit handlers
+        document.querySelectorAll('.debt-card-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openDebtModal(btn.getAttribute('data-edit-id'));
+          });
+        });
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // Main Recalculation & UI Update Pipeline
+      function updateAll() {
+        const totalDebt = state.debts.reduce((acc, d) => acc + Number(d.balance), 0);
+        const totalMin = state.debts.reduce((acc, d) => acc + Number(d.minPayment), 0);
+
+        document.getElementById('kpi-total-debt').textContent = formatMoney(totalDebt);
+        document.getElementById('kpi-min-payments').textContent = formatMoney(totalMin);
+        document.getElementById('currency-suffix').textContent = state.currency;
+
+        // Update slider bounds dynamically
+        const slider = document.getElementById('monthly-budget-slider');
+        const minSlider = Math.max(500, Math.floor(totalMin * 0.5));
+        const maxSlider = Math.max(20000, Math.ceil((totalDebt * 0.35 + totalMin) / 1000) * 1000);
+        slider.min = minSlider;
+        slider.max = maxSlider;
+        slider.value = Math.min(maxSlider, Math.max(minSlider, state.monthlyBudget));
+
+        // Extra payment badge & validation
+        const extra = state.monthlyBudget - totalMin;
+        const extraBadge = document.getElementById('extra-payment-badge');
+        const warningBox = document.getElementById('budget-warning');
+
+        if (totalDebt === 0) {
+          extraBadge.textContent = 'Немає активних боргів';
+          extraBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cream-200 text-forest-900/70';
+          warningBox.classList.add('hidden');
+        } else if (extra < 0) {
+          extraBadge.textContent = `Не вистачає ${formatMoney(Math.abs(extra))}`;
+          extraBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800 tabular-nums';
+          warningBox.classList.remove('hidden');
+          document.getElementById('budget-warning-text').textContent =
+            `Сума мінімальних платежів складає ${formatMoney(totalMin)}. Збільш щомісячний бюджет, інакше борг зростатиме.`;
+          document.getElementById('fix-budget-btn').textContent = `Встановити ${formatMoney(totalMin + 900)}`;
+        } else {
+          extraBadge.textContent = `+${formatMoney(extra)} понад мінімум`;
+          extraBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-forest-900/10 text-forest-900 tabular-nums';
+          warningBox.classList.add('hidden');
+        }
+
+        // Run simulation for both strategies
+        const effectiveBudget = Math.max(state.monthlyBudget, totalMin);
+        const sb = simulatePayoff(state.debts, effectiveBudget, 'snowball');
+        const av = simulatePayoff(state.debts, effectiveBudget, 'avalanche');
+
+        latestResults.snowball = sb;
+        latestResults.avalanche = av;
+
+        // Populate Snowball Card
+        document.getElementById('sb-months').textContent = `${sb.months} міс.`;
+        document.getElementById('sb-date').textContent = getFutureMonthYear(sb.months);
+        document.getElementById('sb-interest').textContent = formatMoney(sb.totalInterest);
+        document.getElementById('sb-total').textContent = formatMoney(totalDebt + sb.totalInterest);
+
+        // Populate Avalanche Card
+        document.getElementById('av-months').textContent = `${av.months} міс.`;
+        document.getElementById('av-date').textContent = getFutureMonthYear(av.months);
+        document.getElementById('av-interest').textContent = formatMoney(av.totalInterest);
+        document.getElementById('av-total').textContent = formatMoney(totalDebt + av.totalInterest);
+
+        // Highlight Cheapest Strategy Badge
+        const sbInterestRounded = Math.round(sb.totalInterest);
+        const avInterestRounded = Math.round(av.totalInterest);
+        const diff = Math.abs(sbInterestRounded - avInterestRounded);
+
+        const cardSb = document.getElementById('card-snowball');
+        const cardAv = document.getElementById('card-avalanche');
+        const badgeSb = document.getElementById('badge-snowball');
+        const badgeAv = document.getElementById('badge-avalanche');
+
+        if (avInterestRounded < sbInterestRounded) {
+          badgeAv.classList.remove('hidden');
+          badgeSb.classList.add('hidden');
+          cardAv.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border-2 border-forest-900 flex flex-col justify-between transition-all shadow-sm';
+          cardSb.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border border-cream-300 flex flex-col justify-between transition-all';
+          document.getElementById('diff-title').textContent = `Різниця у відсотках між методами: ${formatMoney(diff)}`;
+          document.getElementById('diff-subtitle').textContent = 'Метод лавини дешевший: ти сплатиш менше відсотків.';
+        } else if (sbInterestRounded < avInterestRounded) {
+          badgeSb.classList.remove('hidden');
+          badgeAv.classList.add('hidden');
+          cardSb.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border-2 border-amberwarm-500 flex flex-col justify-between transition-all shadow-sm';
+          cardAv.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border border-cream-300 flex flex-col justify-between transition-all';
+          document.getElementById('diff-title').textContent = `Різниця у відсотках між методами: ${formatMoney(diff)}`;
+          document.getElementById('diff-subtitle').textContent = 'Метод снігової кулі дешевший для цього набору боргів.';
+        } else {
+          badgeAv.classList.add('hidden');
+          badgeSb.classList.add('hidden');
+          cardAv.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border border-cream-300 flex flex-col justify-between transition-all';
+          cardSb.className = 'relative rounded-[18px] p-3.5 bg-cream-50 border border-cream-300 flex flex-col justify-between transition-all';
+          document.getElementById('diff-title').textContent = `Різниця у відсотках між методами: 0 ${state.currency}`;
+          document.getElementById('diff-subtitle').textContent = 'Обидва методи дають однаковий фінансовий результат — обирай комфортніший.';
+        }
+
+        renderChart(sb.history, av.history);
+        renderQueue();
+        renderDebtsList();
+        saveState();
+      }
+
+      // Modal Controls for Adding/Editing Debts
+      function openDebtModal(editId = null) {
+        const modal = document.getElementById('debt-modal');
+        const title = document.getElementById('modal-title');
+        const idField = document.getElementById('debt-id-field');
+        const nameField = document.getElementById('debt-name-field');
+        const balanceField = document.getElementById('debt-balance-field');
+        const aprField = document.getElementById('debt-apr-field');
+        const minField = document.getElementById('debt-min-field');
+        const deleteBtn = document.getElementById('delete-debt-btn');
+        const errorEl = document.getElementById('modal-error');
+
+        errorEl.classList.add('hidden');
+        document.querySelectorAll('.modal-currency').forEach(el => el.textContent = state.currency);
+
+        if (editId) {
+          const existing = state.debts.find(d => d.id === editId);
+          if (!existing) return;
+          title.textContent = 'Редагувати борг';
+          idField.value = existing.id;
+          nameField.value = existing.name;
+          balanceField.value = existing.balance;
+          aprField.value = existing.apr;
+          minField.value = existing.minPayment;
+          deleteBtn.classList.remove('hidden');
+        } else {
+          title.textContent = 'Додати новий борг';
+          idField.value = '';
+          nameField.value = '';
+          balanceField.value = '';
+          aprField.value = '';
+          minField.value = '';
+          deleteBtn.classList.add('hidden');
+        }
+
+        modal.classList.remove('hidden');
+        setTimeout(() => nameField.focus(), 60);
+      }
+
+      function closeDebtModal() {
+        document.getElementById('debt-modal').classList.add('hidden');
+      }
+
+      // Event Listeners Setup
+      function bindEvents() {
+        const budgetInput = document.getElementById('monthly-budget-input');
+        const budgetSlider = document.getElementById('monthly-budget-slider');
+
+        budgetInput.addEventListener('input', () => {
+          const val = Math.max(0, Number(budgetInput.value) || 0);
+          state.monthlyBudget = val;
+          updateAll();
+        });
+
+        budgetSlider.addEventListener('input', () => {
+          const val = Number(budgetSlider.value) || 0;
+          state.monthlyBudget = val;
+          budgetInput.value = val;
+          updateAll();
+        });
+
+        document.getElementById('budget-minus-btn').addEventListener('click', () => {
+          state.monthlyBudget = Math.max(0, state.monthlyBudget - 500);
+          budgetInput.value = state.monthlyBudget;
+          updateAll();
+        });
+
+        document.getElementById('budget-plus-btn').addEventListener('click', () => {
+          state.monthlyBudget += 500;
+          budgetInput.value = state.monthlyBudget;
+          updateAll();
+        });
+
+        document.getElementById('fix-budget-btn').addEventListener('click', () => {
+          const totalMin = state.debts.reduce((acc, d) => acc + Number(d.minPayment), 0);
+          state.monthlyBudget = totalMin + 900;
+          budgetInput.value = state.monthlyBudget;
+          updateAll();
+        });
+
+        // Queue Tabs
+        document.getElementById('queue-tab-snowball').addEventListener('click', () => {
+          state.activeQueueTab = 'snowball';
+          renderQueue();
+          saveState();
+        });
+
+        document.getElementById('queue-tab-avalanche').addEventListener('click', () => {
+          state.activeQueueTab = 'avalanche';
+          renderQueue();
+          saveState();
+        });
+
+        // How it works accordion
+        document.getElementById('how-it-works-toggle').addEventListener('click', () => {
+          state.howItWorksOpen = !state.howItWorksOpen;
+          const content = document.getElementById('how-it-works-content');
+          const chevron = document.getElementById('how-it-works-chevron');
+          content.classList.toggle('hidden', !state.howItWorksOpen);
+          chevron.style.transform = state.howItWorksOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        // Modal Triggers
+        document.getElementById('add-debt-btn').addEventListener('click', () => openDebtModal(null));
+        document.getElementById('header-add-btn').addEventListener('click', () => openDebtModal(null));
+        document.getElementById('close-modal-btn').addEventListener('click', closeDebtModal);
+        document.getElementById('debt-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'debt-modal') closeDebtModal();
+        });
+
+        // Debt Form Submit
+        document.getElementById('debt-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('debt-id-field').value;
+          const name = document.getElementById('debt-name-field').value.trim();
+          const balance = parseFloat(document.getElementById('debt-balance-field').value);
+          const apr = parseFloat(document.getElementById('debt-apr-field').value);
+          const minPayment = parseFloat(document.getElementById('debt-min-field').value);
+          const errorEl = document.getElementById('modal-error');
+
+          if (!name || isNaN(balance) || balance <= 0 || isNaN(apr) || apr < 0 || isNaN(minPayment) || minPayment <= 0) {
+            errorEl.textContent = 'Будь ласка, заповни всі поля коректними числами.';
+            errorEl.classList.remove('hidden');
+            return;
+          }
+
+          if (id) {
+            const idx = state.debts.findIndex(d => d.id === id);
+            if (idx !== -1) {
+              state.debts[idx] = { id, name, balance, apr, minPayment };
+              showToast('Борг оновлено');
+            }
+          } else {
+            state.debts.push({
+              id: 'debt_' + Date.now(),
+              name,
+              balance,
+              apr,
+              minPayment
+            });
+            showToast('Новий борг додано');
+          }
+
+          closeDebtModal();
+          updateAll();
+        });
+
+        // Delete Debt
+        document.getElementById('delete-debt-btn').addEventListener('click', () => {
+          const id = document.getElementById('debt-id-field').value;
+          state.debts = state.debts.filter(d => d.id !== id);
+          closeDebtModal();
+          updateAll();
+          showToast('Борг видалено');
+        });
+
+        // Options Modal
+        const openOptions = () => {
+          updateCurrencyButtons();
+          document.getElementById('options-modal').classList.remove('hidden');
+        };
+        document.getElementById('reset-demo-btn').addEventListener('click', openOptions);
+        document.getElementById('nav-settings-btn').addEventListener('click', openOptions);
+        document.getElementById('close-options-btn').addEventListener('click', () => {
+          document.getElementById('options-modal').classList.add('hidden');
+        });
+        document.getElementById('options-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'options-modal') {
+            document.getElementById('options-modal').classList.add('hidden');
+          }
+        });
+
+        // Currency Switcher
+        function updateCurrencyButtons() {
+          document.querySelectorAll('.curr-btn').forEach(btn => {
+            const isSelected = btn.getAttribute('data-curr') === state.currency;
+            btn.className = isSelected
+              ? 'curr-btn py-2.5 rounded-xl border text-xs font-bold transition bg-forest-900 text-white border-forest-900'
+              : 'curr-btn py-2.5 rounded-xl border text-xs font-bold transition bg-cream-50 text-forest-900 border-cream-300 hover:bg-cream-100';
+          });
+        }
+
+        document.querySelectorAll('.curr-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.currency = btn.getAttribute('data-curr');
+            updateCurrencyButtons();
+            updateAll();
+            showToast(`Валюта змінена на ${state.currency}`);
+          });
+        });
+
+        // Restore Demo Preset
+        document.getElementById('restore-demo-action').addEventListener('click', () => {
+          state.debts = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+          state.monthlyBudget = 8000;
+          state.currency = 'грн';
+          document.getElementById('monthly-budget-input').value = 8000;
+          document.getElementById('options-modal').classList.add('hidden');
+          updateAll();
+          showToast('Відновлено приклад з відео');
+        });
+
+        // Clear All Debts
+        document.getElementById('clear-all-action').addEventListener('click', () => {
+          state.debts = [];
+          document.getElementById('options-modal').classList.add('hidden');
+          updateAll();
+          showToast('Список боргів очищено');
+        });
+
+        // Copy Plan Summary to Clipboard
+        document.getElementById('copy-plan-btn').addEventListener('click', () => {
+          const totalDebt = state.debts.reduce((acc, d) => acc + Number(d.balance), 0);
+          const av = latestResults.avalanche;
+          const sb = latestResults.snowball;
+          const summary = [
+            'Сімейна каса — План виходу з боргів',
+            `Усього боргів: ${formatMoney(totalDebt)}`,
+            `Щомісячний бюджет: ${formatMoney(state.monthlyBudget)}`,
+            `Лавина: ${av.months} міс. (до ${getFutureMonthYear(av.months)}), відсотки: ${formatMoney(av.totalInterest)}`,
+            `Снігова куля: ${sb.months} міс. (до ${getFutureMonthYear(sb.months)}), відсотки: ${formatMoney(sb.totalInterest)}`
+          ].join('\n');
+
+          const tempArea = document.createElement('textarea');
+          tempArea.value = summary;
+          document.body.appendChild(tempArea);
+          tempArea.select();
+          try {
+            document.execCommand('copy');
+            showToast('План скопійовано в буфер обміну');
+          } catch (err) {
+            showToast('Не вдалося скопіювати');
+          }
+          document.body.removeChild(tempArea);
+        });
+
+        // Bottom Navigation Smooth Scroll
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-target');
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            document.querySelectorAll('.nav-btn').forEach(b => {
+              b.classList.remove('text-forest-950', 'font-bold');
+              b.classList.add('text-forest-900/55', 'font-medium');
+            });
+            btn.classList.remove('text-forest-900/55', 'font-medium');
+            btn.classList.add('text-forest-950', 'font-bold');
+          });
+        });
+
+        // Redraw chart on window resize
+        window.addEventListener('resize', () => {
+          if (latestResults.snowball && latestResults.avalanche) {
+            renderChart(latestResults.snowball.history, latestResults.avalanche.history);
+          }
+        });
+      }
+
+      // Initialize App
+      loadState();
+      document.getElementById('monthly-budget-input').value = state.monthlyBudget;
+      bindEvents();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
