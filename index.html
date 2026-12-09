@@ -68,7 +68,14 @@
       font-family: 'Inter', sans-serif;
       margin: 0;
       padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
       overscroll-behavior-y: none;
+    }
+
+    #app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
     }
 
     .tabular-nums {
@@ -154,18 +161,26 @@
       animation: sheetUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    .safe-pt {
+      padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    }
+
     .safe-pb {
-      padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+      padding-bottom: max(0.6rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .fab-safe-bottom {
+      bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center items-start sm:py-4">
+<body class="flex justify-center items-start sm:py-4">
 
   <!-- Main Mobile Shell (max 480px) -->
-  <div id="app-shell" class="w-full max-w-[480px] min-h-screen sm:min-h-[880px] bg-canvas sm:rounded-[36px] sm:shadow-2xl sm:border sm:border-sand-300 flex flex-col relative overflow-x-hidden pb-28">
+  <div id="app-shell" class="w-full max-w-[480px] sm:min-h-[880px] bg-canvas sm:rounded-[36px] sm:shadow-2xl sm:border sm:border-sand-300 flex flex-col relative overflow-x-hidden pb-28">
 
     <!-- Top App Header -->
-    <header class="bg-sage-700 text-white px-4 pt-4 pb-4 rounded-b-[26px] shadow-md sticky top-0 z-20">
+    <header class="bg-sage-700 text-white px-4 safe-pt pb-4 rounded-b-[26px] shadow-md sticky top-0 z-20">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center shrink-0">
@@ -324,7 +339,7 @@
           </div>
         </section>
 
-        <!-- Switchable Breakdown Widget ("Деталізація по типах" from Video) -->
+        <!-- Switchable Breakdown Widget -->
         <section class="bg-white rounded-[24px] p-4 border border-sand-200 shadow-[0_2px_10px_rgba(24,51,43,0.03)]">
           <div class="flex items-center justify-between gap-2 mb-3">
             <h2 class="text-base font-extrabold text-sage-900 tracking-tight">Деталізація</h2>
@@ -394,7 +409,7 @@
           <!-- Populated dynamically -->
         </section>
 
-        <!-- Sub-view B: Daily Summary Table ("Дата | Доходи разом | Витрати разом | Баланс") -->
+        <!-- Sub-view B: Daily Summary Table -->
         <section id="journal-daily-container" class="hidden bg-white rounded-[22px] border border-sand-200 shadow-[0_2px_10px_rgba(24,51,43,0.03)] overflow-hidden">
           <div class="px-3.5 py-3 bg-sand-50 border-b border-sand-200 flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase tracking-wider text-sage-900">Щоденний рух коштів і баланс</h3>
@@ -420,7 +435,7 @@
       </div>
 
       <!-- =========================================================
-           TAB 3: ПЛАН (BUDGET CATEGORIES: БЮДЖЕТ / ФАКТ / ВИКОРИСТАННЯ)
+           TAB 3: ПЛАН (BUDGET CATEGORIES)
       ========================================================== -->
       <div id="view-plan" class="tab-view hidden space-y-4">
 
@@ -708,7 +723,7 @@
     </main>
 
     <!-- Floating Quick-Add Button (+) -->
-    <button id="fab-quick-add" type="button" aria-label="Додати операцію" class="fixed bottom-[74px] right-5 sm:right-[calc(50%-220px)] w-14 h-14 rounded-full bg-terracotta-500 hover:bg-terracotta-600 active:scale-95 text-white shadow-[0_8px_22px_rgba(200,109,81,0.45)] flex items-center justify-center z-30 transition">
+    <button id="fab-quick-add" type="button" aria-label="Додати операцію" class="fixed fab-safe-bottom right-5 sm:right-[calc(50%-220px)] w-14 h-14 rounded-full bg-terracotta-500 hover:bg-terracotta-600 active:scale-95 text-white shadow-[0_8px_22px_rgba(200,109,81,0.45)] flex items-center justify-center z-30 transition">
       <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
       </svg>
@@ -758,7 +773,7 @@
   <!-- =========================================================
        MODAL 1: ADD / EDIT TRANSACTION (2-TAP QUICK ENTRY)
   ========================================================== -->
-  <div id="tx-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
+  <div id="tx-modal" class="app-modal hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
     <div class="sheet-animate w-full max-w-[480px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-sand-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-3.5">
         <h3 id="tx-modal-title" class="text-lg font-extrabold text-sage-900">Нова операція</h3>
@@ -822,7 +837,7 @@
   <!-- =========================================================
        MODAL 2: ADD / EDIT CATEGORY PLAN
   ========================================================== -->
-  <div id="cat-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
+  <div id="cat-modal" class="app-modal hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
     <div class="sheet-animate w-full max-w-[480px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-sand-200">
       <div class="flex items-center justify-between mb-3.5">
         <h3 id="cat-modal-title" class="text-lg font-extrabold text-sage-900">Нова категорія плану</h3>
@@ -868,7 +883,7 @@
   <!-- =========================================================
        MODAL 3: ADD / EDIT DEBT
   ========================================================== -->
-  <div id="debt-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
+  <div id="debt-modal" class="app-modal hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
     <div class="sheet-animate w-full max-w-[480px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-sand-200">
       <div class="flex items-center justify-between mb-3.5">
         <h3 id="debt-modal-title" class="text-lg font-extrabold text-sage-900">Додати борг</h3>
@@ -921,7 +936,7 @@
   <!-- =========================================================
        MODAL 4: PWA INSTALL TO HOME SCREEN GUIDE
   ========================================================== -->
-  <div id="pwa-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
+  <div id="pwa-modal" class="app-modal hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-sage-900/50 backdrop-blur-[2px]">
     <div class="sheet-animate w-full max-w-[480px] bg-white rounded-t-[28px] sm:rounded-[28px] p-5 pb-7 shadow-2xl border border-sand-200">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-lg font-extrabold text-sage-900">Вивести на екран телефону</h3>
@@ -944,8 +959,8 @@
     </div>
   </div>
 
-  <!-- Confirmation Dialog Modal (No native confirm/alert) -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-sage-900/50 backdrop-blur-[2px] p-4">
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirm-modal" class="app-modal hidden fixed inset-0 z-50 flex items-center justify-center bg-sage-900/50 backdrop-blur-[2px] p-4">
     <div class="w-full max-w-[360px] bg-white rounded-[24px] p-5 shadow-2xl border border-sand-200">
       <h4 id="confirm-title" class="text-base font-extrabold text-sage-900 mb-1.5">Підтвердження</h4>
       <p id="confirm-message" class="text-xs text-sage-900/75 leading-relaxed mb-4">Ви впевнені?</p>
@@ -957,7 +972,7 @@
   </div>
 
   <!-- Toast Banner -->
-  <div id="toast" class="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
+  <div id="toast" class="pointer-events-none fixed safe-pt left-1/2 -translate-x-1/2 z-50 opacity-0 transition-opacity duration-200">
     <div id="toast-msg" class="bg-sage-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
       Збережено
     </div>
@@ -988,34 +1003,27 @@
         debt:         { label: 'Борги',       color: '#7A5C8D', badgeBg: 'bg-purple-50 text-purple-900' }
       };
 
-      // Build rich realistic demo dataset anchored to the current month
       function buildDefaultData() {
         const now = new Date();
         const y = now.getFullYear();
         const m = String(now.getMonth() + 1).padStart(2, '0');
-        const currentMonthKey = `${y}-${m}`;
 
         const categories = [
-          // Income
           { id: 'c_inc_1', name: 'Зарплата', type: 'income', budget: 48000 },
           { id: 'c_inc_2', name: 'Додатковий дохід / Фріланс', type: 'income', budget: 7000 },
-          // Regular
           { id: 'c_reg_1', name: 'Оренда / Житло', type: 'regular', budget: 10000 },
           { id: 'c_reg_2', name: 'Комунальні послуги', type: 'regular', budget: 2400 },
           { id: 'c_reg_3', name: 'Інтернет та мобільний зв\'язок', type: 'regular', budget: 650 },
           { id: 'c_reg_4', name: 'Пальне / Авто', type: 'regular', budget: 3500 },
           { id: 'c_reg_5', name: 'Спортзал', type: 'regular', budget: 1200 },
-          // Everyday Expenses
           { id: 'c_exp_1', name: 'Продукти', type: 'expense', budget: 9500 },
           { id: 'c_exp_2', name: 'Кафе та ресторани', type: 'expense', budget: 3200 },
           { id: 'c_exp_3', name: 'Транспорт і таксі', type: 'expense', budget: 1500 },
           { id: 'c_exp_4', name: 'Здоров\'я та аптека', type: 'expense', budget: 1800 },
           { id: 'c_exp_5', name: 'Одяг та догляд', type: 'expense', budget: 2500 },
-          // Subscriptions
           { id: 'c_sub_1', name: 'YouTube / Музика', type: 'subscription', budget: 350 },
           { id: 'c_sub_2', name: 'Хмарні сервіси', type: 'subscription', budget: 250 },
           { id: 'c_sub_3', name: 'AI / Софт', type: 'subscription', budget: 800 },
-          // Savings
           { id: 'c_sav_1', name: 'Фінансова подушка', type: 'savings', budget: 4500 },
           { id: 'c_sav_2', name: 'Інвестиції / Крипто', type: 'savings', budget: 2500 }
         ];
@@ -1052,7 +1060,7 @@
 
         return {
           activeTab: 'dashboard',
-          selectedMonth: currentMonthKey,
+          selectedMonth: `${y}-${m}`,
           currency: '₴',
           categories,
           transactions,
@@ -1070,12 +1078,43 @@
       let debtSimCache = { snowball: null, avalanche: null };
       let modalTxType = 'expense';
 
+      function normalizeMonthKey(val) {
+        if (typeof val === 'string' && /^\d{4}-\d{2}$/.test(val)) {
+          const [yStr, mStr] = val.split('-');
+          const mNum = parseInt(mStr, 10);
+          if (mNum >= 1 && mNum <= 12) return `${yStr}-${mStr}`;
+        }
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function applyImportedState(rawObj) {
+        const defaults = buildDefaultData();
+        const base = rawObj && typeof rawObj === 'object' ? rawObj : {};
+        state = {
+          ...defaults,
+          ...base,
+          activeTab: ['dashboard', 'journal', 'plan', 'debts', 'settings'].includes(base.activeTab) ? base.activeTab : 'dashboard',
+          selectedMonth: normalizeMonthKey(base.selectedMonth),
+          currency: ['₴', '$', '€'].includes(base.currency) ? base.currency : '₴',
+          categories: Array.isArray(base.categories) ? base.categories : defaults.categories,
+          transactions: Array.isArray(base.transactions) ? base.transactions : defaults.transactions,
+          debts: Array.isArray(base.debts) ? base.debts : defaults.debts,
+          debtMonthlyBudget: Math.max(0, Number(base.debtMonthlyBudget) || 0),
+          debtQueueMethod: base.debtQueueMethod === 'snowball' ? 'snowball' : 'avalanche',
+          journalMode: base.journalMode === 'daily' ? 'daily' : 'list',
+          journalFilter: typeof base.journalFilter === 'string' ? base.journalFilter : 'all',
+          journalSearch: typeof base.journalSearch === 'string' ? base.journalSearch : '',
+          breakdownType: typeof base.breakdownType === 'string' ? base.breakdownType : 'expense'
+        };
+        document.getElementById('debt-budget-input').value = state.debtMonthlyBudget;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            state = { ...state, ...parsed };
+            applyImportedState(JSON.parse(raw));
           }
         } catch (e) {
           console.warn('LocalStorage read warning:', e);
@@ -1133,20 +1172,23 @@
       }
 
       function getMonthDisplay(monthKey) {
-        const [yStr, mStr] = monthKey.split('-');
+        const safeKey = normalizeMonthKey(monthKey);
+        const [yStr, mStr] = safeKey.split('-');
         const idx = Math.max(0, Math.min(11, parseInt(mStr, 10) - 1));
         return `${MONTHS_UK_NOM[idx]} ${yStr}`;
       }
 
       function shiftMonth(monthKey, delta) {
-        const [yStr, mStr] = monthKey.split('-');
+        const safeKey = normalizeMonthKey(monthKey);
+        const [yStr, mStr] = safeKey.split('-');
         const d = new Date(parseInt(yStr, 10), parseInt(mStr, 10) - 1 + delta, 1);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       }
 
       function getFutureMonthYear(monthsAhead) {
+        const safeMonths = Math.max(0, Number(monthsAhead) || 0);
         const now = new Date();
-        const d = new Date(now.getFullYear(), now.getMonth() + monthsAhead, 1);
+        const d = new Date(now.getFullYear(), now.getMonth() + safeMonths, 1);
         return `${MONTHS_UK_LOWER[d.getMonth()]} ${d.getFullYear()}`;
       }
 
@@ -1304,7 +1346,6 @@
         const [yStr, mStr] = state.selectedMonth.split('-');
         const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
 
-        // Group daily outflows by type
         const daily = Array.from({ length: daysInMonth }, (_, i) => ({
           day: i + 1,
           expense: 0,
@@ -1377,12 +1418,10 @@
             });
           }
 
-          // X-axis labels every 5 days
           if (d.day === 1 || d.day % 5 === 0 || d.day === daysInMonth) {
             barsHtml += `<text x="${(x + barW / 2).toFixed(1)}" y="${height - 5}" text-anchor="middle" fill="#18332B" fill-opacity="0.5" font-size="9">${d.day}</text>`;
           }
 
-          // Invisible hit target for easy touch
           barsHtml += `<rect class="day-hit-col cursor-pointer" data-day-idx="${idx}" x="${(padLeft + idx * colW).toFixed(1)}" y="${padTop}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" />`;
         });
 
@@ -1488,7 +1527,6 @@
           listCont.classList.add('hidden');
         }
 
-        // Update pills
         document.querySelectorAll('.tx-pill').forEach(btn => {
           const active = btn.getAttribute('data-filter') === state.journalFilter;
           btn.className = active
@@ -1498,7 +1536,6 @@
 
         const monthTxs = getMonthTransactions();
 
-        // Filter for list view
         const q = state.journalSearch.trim().toLowerCase();
         const filtered = monthTxs
           .filter(t => state.journalFilter === 'all' || t.type === state.journalFilter)
@@ -1554,7 +1591,6 @@
           });
         }
 
-        // Render Daily Balance Table ("Дата | Доходи разом | Витрати разом | Баланс")
         const [yStr, mStr] = state.selectedMonth.split('-');
         const daysInMonth = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0).getDate();
         let runningBalance = 0;
@@ -1627,7 +1663,6 @@
                     ${escapeHtml(cat.name)} ✎
                   </button>
 
-                  <!-- Inline Editable Plan Input -->
                   <div class="flex items-center gap-1 bg-white border border-sand-300 focus-within:border-sage-700 rounded-xl px-2 py-1 shrink-0">
                     <span class="text-[10px] text-sage-900/50 font-semibold">План:</span>
                     <input
@@ -1673,7 +1708,6 @@
           `;
         }).join('');
 
-        // Bind inline budget edits
         container.querySelectorAll('.inline-cat-budget').forEach(inp => {
           inp.addEventListener('change', () => {
             const id = inp.getAttribute('data-inline-cat');
@@ -1688,7 +1722,6 @@
           });
         });
 
-        // Bind edit category modal
         container.querySelectorAll('.edit-cat-btn').forEach(btn => {
           btn.addEventListener('click', () => openCatModal(btn.getAttribute('data-edit-cat')));
         });
@@ -1913,7 +1946,7 @@
           }
           scrub.innerHTML = `
             <span class="font-bold text-sage-900">${m}-й міс. (${getFutureMonthYear(m)})</span>
-            <span class="font-extrabold text-sage-800">Лавина: ${formatMoney(av)}</span>
+            <span class="font-extrabold text-sage-800">Лавина: ${formatMoney(av)} · Куля: ${formatMoney(sv)}</span>
           `;
         };
 
@@ -2018,11 +2051,11 @@
       }
 
       function renderAll() {
+        state.selectedMonth = normalizeMonthKey(state.selectedMonth);
         document.getElementById('current-month-label').textContent = getMonthDisplay(state.selectedMonth);
         document.getElementById('header-curr-btn').textContent = state.currency;
         document.querySelectorAll('.modal-curr-sym').forEach(el => el.textContent = state.currency);
 
-        // Settings currency buttons sync
         document.querySelectorAll('.settings-curr-btn').forEach(btn => {
           const active = btn.getAttribute('data-set-curr') === state.currency;
           btn.className = active
@@ -2099,7 +2132,6 @@
           title.textContent = 'Нова операція';
           idInp.value = '';
           amtInp.value = '';
-          // Default date within selected month or today
           const now = new Date();
           const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
           dateInp.value = todayStr.startsWith(state.selectedMonth) ? todayStr : `${state.selectedMonth}-01`;
@@ -2177,16 +2209,28 @@
         modal.classList.remove('hidden');
       }
 
+      function closeAllModals() {
+        document.querySelectorAll('.app-modal').forEach(m => m.classList.add('hidden'));
+      }
+
       /* =========================================================
          EVENT LISTENERS
       ========================================================== */
       function bindEvents() {
-        // Bottom Nav
+        document.querySelectorAll('.app-modal').forEach(modal => {
+          modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') closeAllModals();
+        });
+
         document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
         });
 
-        // Header controls
         document.getElementById('prev-month-btn').addEventListener('click', () => {
           state.selectedMonth = shiftMonth(state.selectedMonth, -1);
           renderAll();
@@ -2216,14 +2260,12 @@
           showToast(`Валюта: ${state.currency}`);
         });
 
-        // Dashboard breakdown select
         document.getElementById('breakdown-type-select').addEventListener('change', e => {
           state.breakdownType = e.target.value;
           renderDashboard();
           saveState();
         });
 
-        // Journal controls
         document.getElementById('journal-mode-list').addEventListener('click', () => {
           state.journalMode = 'list';
           renderJournal();
@@ -2243,7 +2285,6 @@
           });
         });
 
-        // Floating Quick Add (+)
         document.getElementById('fab-quick-add').addEventListener('click', () => openTxModal(null));
         document.getElementById('close-tx-modal').addEventListener('click', () => {
           document.getElementById('tx-modal').classList.add('hidden');
@@ -2253,7 +2294,6 @@
           btn.addEventListener('click', () => setModalTxType(btn.getAttribute('data-txtype')));
         });
 
-        // Submit Transaction
         document.getElementById('tx-form').addEventListener('submit', e => {
           e.preventDefault();
           const id = document.getElementById('tx-id-input').value;
@@ -2271,14 +2311,13 @@
             const idx = state.transactions.findIndex(t => t.id === id);
             if (idx !== -1) {
               const oldTx = state.transactions[idx];
-              // If editing a debt payment, adjust debt balance difference
               if (oldTx.type === 'debt') {
                 const oldDebt = state.debts.find(d => d.id === oldTx.categoryId);
-                if (oldDebt) oldDebt.balance += Number(oldTx.amount);
+                if (oldDebt) oldDebt.balance = Number(oldDebt.balance) + Number(oldTx.amount);
               }
               if (modalTxType === 'debt') {
                 const newDebt = state.debts.find(d => d.id === categoryId);
-                if (newDebt) newDebt.balance = Math.max(0, newDebt.balance - amount);
+                if (newDebt) newDebt.balance = Math.max(0, Number(newDebt.balance) - amount);
               }
               state.transactions[idx] = { id, type: modalTxType, categoryId, amount, date, note };
               showToast('Операцію оновлено');
@@ -2292,7 +2331,6 @@
               date,
               note
             });
-            // Automatically deduct from debt balance when logging a debt payment
             if (modalTxType === 'debt') {
               const debtObj = state.debts.find(d => d.id === categoryId);
               if (debtObj) {
@@ -2310,13 +2348,12 @@
           renderAll();
         });
 
-        // Delete Transaction
         document.getElementById('delete-tx-btn').addEventListener('click', () => {
           const id = document.getElementById('tx-id-input').value;
           const tx = state.transactions.find(t => t.id === id);
           if (tx && tx.type === 'debt') {
             const debtObj = state.debts.find(d => d.id === tx.categoryId);
-            if (debtObj) debtObj.balance += Number(tx.amount);
+            if (debtObj) debtObj.balance = Number(debtObj.balance) + Number(tx.amount);
           }
           state.transactions = state.transactions.filter(t => t.id !== id);
           document.getElementById('tx-modal').classList.add('hidden');
@@ -2325,7 +2362,6 @@
           showToast('Операцію видалено');
         });
 
-        // Category Modal
         document.getElementById('open-add-cat-btn').addEventListener('click', () => openCatModal(null));
         document.getElementById('close-cat-modal').addEventListener('click', () => {
           document.getElementById('cat-modal').classList.add('hidden');
@@ -2365,7 +2401,6 @@
           showToast('Категорію видалено');
         });
 
-        // Debt Tab Controls
         const debtBudgetInp = document.getElementById('debt-budget-input');
         const debtBudgetSl = document.getElementById('debt-budget-slider');
 
@@ -2457,7 +2492,6 @@
           showToast('Борг видалено');
         });
 
-        // Settings Controls
         document.querySelectorAll('.settings-curr-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.currency = btn.getAttribute('data-set-curr');
@@ -2467,7 +2501,6 @@
           });
         });
 
-        // Export CSV
         document.getElementById('export-csv-btn').addEventListener('click', () => {
           const header = ['Дата', 'Тип', 'Категорія', 'Сума', 'Валюта', 'Нотатка'];
           const rows = state.transactions.map(t => [
@@ -2489,7 +2522,6 @@
           showToast('CSV-файл завантажено');
         });
 
-        // Export JSON Backup
         document.getElementById('export-json-btn').addEventListener('click', () => {
           const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -2501,8 +2533,8 @@
           showToast('Резервну копію збережено');
         });
 
-        // Import JSON Backup
-        document.getElementById('import-json-input').addEventListener('change', e => {
+        const importInput = document.getElementById('import-json-input');
+        importInput.addEventListener('change', e => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           const reader = new FileReader();
@@ -2510,7 +2542,7 @@
             try {
               const imported = JSON.parse(ev.target.result);
               if (imported && Array.isArray(imported.categories) && Array.isArray(imported.transactions)) {
-                state = { ...state, ...imported };
+                applyImportedState(imported);
                 saveState();
                 renderAll();
                 showToast('Дані успішно відновлено!');
@@ -2519,12 +2551,13 @@
               }
             } catch (err) {
               showToast('Помилка читання файлу');
+            } finally {
+              importInput.value = '';
             }
           };
           reader.readAsText(file);
         });
 
-        // Reset Demo Data
         document.getElementById('reset-demo-data-btn').addEventListener('click', () => {
           showConfirm(
             'Відновити приклад?',
@@ -2539,7 +2572,6 @@
           );
         });
 
-        // Wipe All Data
         document.getElementById('wipe-all-data-btn').addEventListener('click', () => {
           showConfirm(
             'Очистити всі дані?',
@@ -2562,7 +2594,6 @@
         });
       }
 
-      // Initialize App
       loadState();
       document.getElementById('debt-budget-input').value = state.debtMonthlyBudget;
       bindEvents();
